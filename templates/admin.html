@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Face Security System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            background-attachment: fixed;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        h1 {
+            color: #fff;
+            text-align: center;
+            margin: 20px 0 30px;
+            font-size: 2rem;
+        }
+        .nav {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+        .nav a {
+            padding: 12px 25px;
+            background: rgba(255,255,255,0.1);
+            color: #fff;
+            text-decoration: none;
+            border-radius: 50px;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        .nav a:hover, .nav a.active {
+            background: #00d9ff;
+            border-color: #00d9ff;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+        .stat-card {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 15px;
+            padding: 25px;
+            text-align: center;
+        }
+        .stat-card h3 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        .stat-card p {
+            color: rgba(255,255,255,0.7);
+        }
+        .stat-blue h3 { color: #00d9ff; }
+        .stat-green h3 { color: #00ff88; }
+        .stat-red h3 { color: #ff6b6b; }
+        .stat-orange h3 { color: #ffa500; }
+        
+        .card {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+        }
+        .card h2 {
+            color: #fff;
+            margin-bottom: 20px;
+            font-size: 1.3rem;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            color: #fff;
+        }
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        th {
+            background: rgba(0,217,255,0.2);
+            color: #00d9ff;
+        }
+        tr:hover {
+            background: rgba(255,255,255,0.05);
+        }
+        .status-active {
+            color: #00ff88;
+        }
+        .status-inactive {
+            color: #ff6b6b;
+        }
+        .success-badge {
+            background: rgba(0,255,136,0.2);
+            color: #00ff88;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+        }
+        .failed-badge {
+            background: rgba(255,107,107,0.2);
+            color: #ff6b6b;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+        }
+        
+        .back-link {
+            display: inline-block;
+            color: #00d9ff;
+            text-decoration: none;
+            margin-bottom: 20px;
+        }
+        .back-link:hover {
+            text-decoration: underline;
+        }
+        
+        @media (max-width: 768px) {
+            .stats-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+            .nav {
+                gap: 10px;
+            }
+            .nav a {
+                padding: 10px 15px;
+                font-size: 0.9rem;
+            }
+            table {
+                font-size: 0.85rem;
+            }
+            th, td {
+                padding: 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="/" class="back-link">← Back to Home</a>
+        <h1>⚙️ Admin Dashboard</h1>
+        
+        <div class="nav">
+            <a href="/admin" class="active">📊 Dashboard</a>
+            <a href="/admin/employees">👥 Employees</a>
+            <a href="/admin/logs">📋 Access Logs</a>
+            <a href="/admin/attendance">📅 Attendance</a>
+            <a href="/admin/import/csv">📥 Import CSV</a>
+            <a href="/admin/students">🎓 Students</a>
+            <a href="/admin/attendance/view">📚 S. Attendance</a>
+            <a href="/admin/homework/view">📝 S. Homework</a>
+            <a href="/admin/communication">💬 Communication</a>
+            <a href="/admin/performance">📈 Performance</a>
+            <a href="/admin/analytics">📊 Analytics</a>
+        </div>
+        
+        <div class="stats-grid">
+            <div class="stat-card stat-blue">
+                <h3>{{ total_employees }}</h3>
+                <p>Total Employees</p>
+            </div>
+            <div class="stat-card stat-green">
+                <h3>{{ total_access }}</h3>
+                <p>Total Successful Access</p>
+            </div>
+            <a href="/admin/logs?success=0" style="text-decoration: none;">
+                <div class="stat-card stat-red" style="transition: transform 0.2s; cursor: pointer;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
+                    <h3>{{ total_failed }}</h3>
+                    <p>Failed Attempts</p>
+                </div>
+            </a>
+            <a href="/admin/logs?date=today&success=1" style="text-decoration: none;">
+                <div class="stat-card stat-orange" style="transition: transform 0.2s; cursor: pointer;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
+                    <h3>{{ today_access }}</h3>
+                    <p>Today's Access</p>
+                </div>
+            </a>
+        </div>
+        
+        <div class="card">
+            <h2>👥 Recently Registered Employees</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Registered Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for emp in recent_employees %}
+                    <tr>
+                        <td>{{ emp[0] }}</td>
+                        <td>{{ emp[1] }}</td>
+                        <td>{{ emp[2] }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="3" style="text-align:center; color:rgba(255,255,255,0.5);">No employees registered yet</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+        <div class="card">
+            <h2>📋 Recent Access Attempts</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Employee ID</th>
+                        <th>Name</th>
+                        <th>Time</th>
+                        <th>Status</th>
+                        <th>Confidence</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for log in recent_access %}
+                    <tr>
+                        <td>{{ log[0] }}</td>
+                        <td>{{ log[1] or 'Unknown' }}</td>
+                        <td>{{ log[2] }}</td>
+                        <td>
+                            {% if log[3] %}
+                            <span class="success-badge">Success</span>
+                            {% else %}
+                            <span class="failed-badge">Failed</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ log[4]|round(2) if log[4] else '--' }}%</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="5" style="text-align:center; color:rgba(255,255,255,0.5);">No access logs yet</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+        <div class="card">
+            <h2>📧 Send Message to Admin</h2>
+            <form id="messageForm">
+                <div style="margin-bottom: 15px;">
+                    <label style="color: #fff; display: block; margin-bottom: 5px;">Subject:</label>
+                    <input type="text" id="subject" style="width: 100%; padding: 10px; border: 1px solid rgba(255,255,255,0.3); border-radius: 5px; background: rgba(255,255,255,0.1); color: #fff;" placeholder="Enter subject" required>
+                </div>
+                <div style="margin-bottom: 15px;">
+                    <label style="color: #fff; display: block; margin-bottom: 5px;">Your Name:</label>
+                    <input type="text" id="senderName" style="width: 100%; padding: 10px; border: 1px solid rgba(255,255,255,0.3); border-radius: 5px; background: rgba(255,255,255,0.1); color: #fff;" placeholder="Your name" value="Admin">
+                </div>
+                <div style="margin-bottom: 15px;">
+                    <label style="color: #fff; display: block; margin-bottom: 5px;">Message:</label>
+                    <textarea id="message" rows="4" style="width: 100%; padding: 10px; border: 1px solid rgba(255,255,255,0.3); border-radius: 5px; background: rgba(255,255,255,0.1); color: #fff; resize: vertical;" placeholder="Enter your message" required></textarea>
+                </div>
+                <button type="submit" style="padding: 10px 20px; background: #00d9ff; color: #fff; border: none; border-radius: 5px; cursor: pointer;">📧 Send Message</button>
+            </form>
+            <div id="messageStatus" style="margin-top: 10px; color: #00ff88;"></div>
+        </div>
+        
+        <script>
+            document.getElementById('messageForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const subject = document.getElementById('subject').value;
+                const message = document.getElementById('message').value;
+                const senderName = document.getElementById('senderName').value;
+                const statusDiv = document.getElementById('messageStatus');
+                
+                fetch('/admin/send-message', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        subject: subject,
+                        message: message,
+                        sender_name: senderName
+                    })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        statusDiv.style.color = '#00ff88';
+                        statusDiv.textContent = data.message;
+                        document.getElementById('messageForm').reset();
+                    } else {
+                        statusDiv.style.color = '#ff6b6b';
+                        statusDiv.textContent = data.message;
+                    }
+                })
+                .catch(error => {
+                    statusDiv.style.color = '#ff6b6b';
+                    statusDiv.textContent = 'Error sending message';
+                    console.error('Error:', error);
+                });
+            });
+        </script>
+    </div>
+</body>
+</html>
+

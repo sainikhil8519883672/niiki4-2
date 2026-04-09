@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Class Report - Admin</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            background-attachment: fixed;
+            padding: 20px;
+        }
+        .container { max-width: 1200px; margin: 0 auto; }
+        .back-link { color: #00d9ff; text-decoration: none; margin-bottom: 20px; display: inline-block; }
+        h1 { color: #fff; text-align: center; margin: 20px 0; font-size: 2rem; }
+        .card {
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 20px;
+        }
+        .card h2 { color: #00d9ff; margin-bottom: 20px; font-size: 1.3rem; }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .stat-item {
+            background: rgba(0,217,255,0.05);
+            border-left: 4px solid #00d9ff;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        .stat-label {
+            color: rgba(255,255,255,0.6);
+            font-size: 0.85rem;
+        }
+        .stat-value {
+            color: #00d9ff;
+            font-size: 1.8rem;
+            font-weight: 600;
+            margin: 5px 0;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            color: #fff;
+        }
+        thead { background: rgba(0,217,255,0.1); }
+        th {
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+            color: #00d9ff;
+            border-bottom: 2px solid rgba(0,217,255,0.2);
+        }
+        td {
+            padding: 12px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        tr:hover { background: rgba(0,217,255,0.05); }
+        .student-link {
+            color: #00d9ff;
+            text-decoration: none;
+        }
+        .student-link:hover {
+            text-decoration: underline;
+        }
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            border: 1px solid #00d9ff;
+            background: rgba(0,217,255,0.2);
+            color: #00d9ff;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="/admin/analytics" class="back-link">← Back to Analytics</a>
+        <h1>📚 {{ grade }} Class Report</h1>
+
+        <!-- Overview -->
+        <div class="card">
+            <h2>Class Overview</h2>
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <div class="stat-label">Total Students</div>
+                    <div class="stat-value">{{ grade_total }}</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">Attendance Records</div>
+                    <div class="stat-value">
+                        {% if attendance_stats %}{{ attendance_stats.values()|sum }}{% else %}0{% endif %}
+                    </div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">Homework Assigned</div>
+                    <div class="stat-value">
+                        {% if homework_stats %}{{ homework_stats.values()|sum }}{% else %}0{% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Attendance Stats -->
+        <div class="card">
+            <h2>Attendance Status Distribution</h2>
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <div class="stat-label">Present</div>
+                    <div class="stat-value">{{ attendance_stats.get('present', 0) }}</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">Absent</div>
+                    <div class="stat-value">{{ attendance_stats.get('absent', 0) }}</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">Excused</div>
+                    <div class="stat-value">{{ attendance_stats.get('excused', 0) }}</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Homework Stats -->
+        <div class="card">
+            <h2>Homework Status Distribution</h2>
+            <div class="stats-grid">
+                {% for status, count in homework_stats.items() %}
+                <div class="stat-item">
+                    <div class="stat-label">{{ status|title }}</div>
+                    <div class="stat-value">{{ count }}</div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Students -->
+        <div class="card">
+            <h2>Class Students ({{ grade_total }})</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Student ID</th>
+                        <th>Full Name</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for student in students %}
+                    <tr>
+                        <td><strong>{{ student[0] }}</strong></td>
+                        <td>{{ student[1] }}</td>
+                        <td><a href="/admin/student/{{ student[0] }}" class="student-link">View Profile</a></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>
+</html>

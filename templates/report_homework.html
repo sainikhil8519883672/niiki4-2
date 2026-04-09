@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Homework Report - Admin</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            background-attachment: fixed;
+            padding: 20px;
+        }
+        .container { max-width: 1200px; margin: 0 auto; }
+        .back-link { color: #00d9ff; text-decoration: none; margin-bottom: 20px; display: inline-block; }
+        h1 { color: #fff; text-align: center; margin: 20px 0; font-size: 2rem; }
+        .card {
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 20px;
+        }
+        .card h2 { color: #00d9ff; margin-bottom: 20px; font-size: 1.3rem; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            color: #fff;
+        }
+        thead { background: rgba(0,217,255,0.1); }
+        th {
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+            color: #00d9ff;
+            border-bottom: 2px solid rgba(0,217,255,0.2);
+        }
+        td {
+            padding: 12px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        tr:hover { background: rgba(0,217,255,0.05); }
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            border: 1px solid;
+        }
+        .rate-high { background: rgba(0,255,136,0.2); color: #00ff88; border-color: #00ff88; }
+        .rate-medium { background: rgba(255,165,0,0.2); color: #ffa500; border-color: #ffa500; }
+        .rate-low { background: rgba(255,107,107,0.2); color: #ff6b6b; border-color: #ff6b6b; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="/admin/analytics" class="back-link">← Back to Analytics</a>
+        <h1>📚 Homework Report</h1>
+
+        <!-- By Subject -->
+        <div class="card">
+            <h2>Homework Completion by Subject</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Subject</th>
+                        <th>Completed</th>
+                        <th>Total</th>
+                        <th>Completion Rate</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in subject_homework %}
+                    <tr>
+                        <td>{{ item.subject }}</td>
+                        <td>{{ item.completed }}</td>
+                        <td>{{ item.total }}</td>
+                        <td>
+                            {% if item.rate >= 90 %}
+                                <span class="badge rate-high">{{ item.rate }}% ✓</span>
+                            {% elif item.rate >= 75 %}
+                                <span class="badge rate-medium">{{ item.rate }}%</span>
+                            {% else %}
+                                <span class="badge rate-low">{{ item.rate }}%</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- By Student -->
+        <div class="card">
+            <h2>Student Homework Performance</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Student ID</th>
+                        <th>Name</th>
+                        <th>Completed</th>
+                        <th>Total</th>
+                        <th>Completion Rate</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in student_homework %}
+                    <tr>
+                        <td><strong>{{ item.id }}</strong></td>
+                        <td><a href="/admin/student/{{ item.id }}" style="color: #00d9ff;">{{ item.name }}</a></td>
+                        <td>{{ item.completed }}</td>
+                        <td>{{ item.total }}</td>
+                        <td>
+                            {% if item.rate >= 90 %}
+                                <span class="badge rate-high">{{ item.rate }}% ✓</span>
+                            {% elif item.rate >= 75 %}
+                                <span class="badge rate-medium">{{ item.rate }}%</span>
+                            {% else %}
+                                <span class="badge rate-low">{{ item.rate }}%</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>
+</html>

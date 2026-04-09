@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Performance - Admin</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            background-attachment: fixed;
+            padding: 20px;
+        }
+        .container { max-width: 1400px; margin: 0 auto; }
+        h1 { color: #fff; text-align: center; margin: 20px 0 30px; font-size: 2rem; }
+        .nav {
+            display: flex; justify-content: center; gap: 15px; margin-bottom: 30px; flex-wrap: wrap;
+        }
+        .nav a {
+            padding: 12px 25px; background: rgba(255,255,255,0.1); color: #fff;
+            text-decoration: none; border-radius: 50px; transition: all 0.3s ease;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        .nav a:hover, .nav a.active { background: #00d9ff; border-color: #00d9ff; }
+        .card {
+            background: rgba(255,255,255,0.1); backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.2); border-radius: 15px;
+            padding: 25px; margin-bottom: 20px;
+        }
+        .card h2 { color: #fff; margin-bottom: 20px; font-size: 1.3rem; }
+
+        .filters {
+            display: flex; gap: 15px; margin-bottom: 20px; flex-wrap: wrap; align-items: center;
+        }
+        .filters label { color: #fff; }
+        .filters select {
+            padding: 8px 12px; border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 5px; background: rgba(255,255,255,0.1); color: #fff;
+        }
+        .filters button {
+            padding: 8px 20px; background: #00d9ff; color: #fff;
+            border: none; border-radius: 5px; cursor: pointer;
+        }
+
+        table { width: 100%; border-collapse: collapse; color: #fff; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        th { background: rgba(255,255,255,0.1); font-weight: 600; }
+        tr:hover { background: rgba(255,255,255,0.05); }
+
+        .grade {
+            padding: 4px 8px; border-radius: 12px; font-size: 0.9rem; font-weight: 600;
+            text-align: center;
+        }
+        .grade.A { background: #4CAF50; }
+        .grade.B { background: #2196F3; }
+        .grade.C { background: #FF9800; }
+        .grade.D { background: #FF5722; }
+        .grade.F { background: #F44336; }
+
+        .marks { font-weight: 600; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Student Performance</h1>
+
+        <div class="nav">
+            <a href="/admin">Dashboard</a>
+            <a href="/admin/employees">Employees</a>
+            <a href="/admin/students">Students</a>
+            <a href="/admin/attendance">Attendance</a>
+            <a href="/admin/communication">Communication</a>
+            <a href="/admin/performance" class="active">Performance</a>
+            <a href="/admin/logs">Logs</a>
+        </div>
+
+        <div class="card">
+            <h2>Performance Records</h2>
+
+            <div class="filters">
+                <label for="semester">Semester:</label>
+                <select id="semester" name="semester">
+                    {% for sem in semesters %}
+                    <option value="{{ sem }}" {% if sem == current_semester %}selected{% endif %}>{{ sem }}</option>
+                    {% endfor %}
+                </select>
+                <button onclick="filterSemester()">Filter</button>
+            </div>
+
+            {% if performances %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>Student ID</th>
+                        <th>Student Name</th>
+                        <th>Semester</th>
+                        <th>Subject</th>
+                        <th>Grade</th>
+                        <th>Marks</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for perf in performances %}
+                    <tr>
+                        <td>{{ perf[0] }}</td>
+                        <td>{{ perf[1] or 'N/A' }}</td>
+                        <td>{{ perf[2] }}</td>
+                        <td>{{ perf[3] }}</td>
+                        <td>
+                            <span class="grade {{ perf[4] }}">
+                                {{ perf[4] }}
+                            </span>
+                        </td>
+                        <td class="marks">{{ "%.1f"|format(perf[5]) }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <p style="color: #fff; text-align: center; padding: 40px;">No performance records found for the selected semester.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <script>
+        function filterSemester() {
+            const semester = document.getElementById('semester').value;
+            window.location.href = `?semester=${encodeURIComponent(semester)}`;
+        }
+    </script>
+</body>
+</html>

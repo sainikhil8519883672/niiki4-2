@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Attendance Records - Admin</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            background-attachment: fixed;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        .back-link {
+            color: #00d9ff;
+            text-decoration: none;
+            margin-bottom: 20px;
+            display: inline-block;
+        }
+        .back-link:hover {
+            text-decoration: underline;
+        }
+        h1 {
+            color: #fff;
+            text-align: center;
+            margin: 20px 0;
+            font-size: 2rem;
+        }
+        .card {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+        }
+        .filters {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+        }
+        .filter-group label {
+            color: rgba(255,255,255,0.7);
+            font-size: 0.9rem;
+            margin-bottom: 5px;
+        }
+        .filter-group input,
+        .filter-group select {
+            padding: 10px;
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 8px;
+            background: rgba(255,255,255,0.1);
+            color: #fff;
+            font-size: 0.95rem;
+        }
+        .filter-group input::placeholder {
+            color: rgba(255,255,255,0.5);
+        }
+        .filter-buttons {
+            display: flex;
+            gap: 10px;
+            align-items: flex-end;
+        }
+        .filter-buttons button,
+        .filter-buttons a {
+            padding: 10px 20px;
+            background: #00d9ff;
+            color: #000;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+        .filter-buttons button:hover,
+        .filter-buttons a:hover {
+            background: #00ffff;
+        }
+        .filter-buttons a {
+            background: rgba(0,255,136,0.2);
+            color: #00ff88;
+            border: 1px solid #00ff88;
+        }
+        .filter-buttons a:hover {
+            background: rgba(0,255,136,0.3);
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            color: #fff;
+        }
+        thead {
+            background: rgba(0,217,255,0.1);
+        }
+        th {
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+            color: #00d9ff;
+            border-bottom: 2px solid rgba(0,217,255,0.2);
+        }
+        td {
+            padding: 12px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        tr:hover {
+            background: rgba(0,217,255,0.05);
+        }
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            border: 1px solid;
+        }
+        .status-present {
+            background: rgba(0,255,136,0.2);
+            color: #00ff88;
+            border-color: #00ff88;
+        }
+        .status-absent {
+            background: rgba(255,107,107,0.2);
+            color: #ff6b6b;
+            border-color: #ff6b6b;
+        }
+        .status-excused {
+            background: rgba(255,165,0,0.2);
+            color: #ffa500;
+            border-color: #ffa500;
+        }
+        .student-link {
+            color: #00d9ff;
+            text-decoration: none;
+            font-weight: 600;
+        }
+        .student-link:hover {
+            text-decoration: underline;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: rgba(255,255,255,0.5);
+        }
+        @media (max-width: 768px) {
+            table {
+                font-size: 0.85rem;
+            }
+            th, td {
+                padding: 8px;
+            }
+            .filters {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="/admin" class="back-link">← Back to Dashboard</a>
+        <h1>📋 Student Attendance Records</h1>
+        
+        <div class="card">
+            <div <div class="filters">
+                <form method="GET" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; grid-column: 1/-1;">
+                    <div class="filter-group">
+                        <label>Student ID</label>
+                        <input type="text" name="student_id" placeholder="Search by ID..." value="{{ student_id }}">
+                    </div>
+                    <div class="filter-group">
+                        <label>Subject</label>
+                        <select name="subject">
+                            <option value="">All Subjects</option>
+                            {% for subj in subjects %}
+                                <option value="{{ subj }}" {% if subj == subject %}selected{% endif %}>{{ subj }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="filter-buttons">
+                        <button type="submit">🔍 Filter</button>
+                        <a href="/admin/attendance/view">Clear</a>
+                    </div>
+                </form>
+            </div>
+            
+            {% if records %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>Student Name</th>
+                        <th>Student ID</th>
+                        <th>Date</th>
+                        <th>Subject</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for record in records %}
+                    <tr>
+                        <td><a href="/admin/student/{{ record[2] }}" class="student-link">{{ record[1] or 'Unknown' }}</a></td>
+                        <td>{{ record[2] }}</td>
+                        <td>{{ (record[3] or '').strip("'\"")[:10] if record[3] else '-' }}</td>
+                        <td>{{ record[4] }}</td>
+                        <td>
+                            {% set status = record[5].strip().lower() %}
+                            {% if 'present' in status %}
+                                <span class="status-badge status-present">✓ Present</span>
+                            {% elif 'absent' in status %}
+                                <span class="status-badge status-absent">✗ Absent</span>
+                            {% elif 'excused' in status %}
+                                <span class="status-badge status-excused">⊘ Excused</span>
+                            {% else %}
+                                <span style="color: rgba(255,255,255,0.7);">{{ record[5] }}</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <div class="empty-state">
+                <p>No attendance records found</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>

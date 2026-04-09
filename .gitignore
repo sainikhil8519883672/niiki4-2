@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Environments
+.env
+.venv
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+
+# Uploads and Database
+static/uploads/*
+!static/uploads/.gitkeep
+*.sqlite8
+*.sqlite3
+
+# Windows
+Thumbs.db
+Desktop.ini
+
+# Large files
+*.db
+*.zip
+*.log

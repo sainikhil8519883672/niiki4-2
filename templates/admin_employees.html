@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Employees - Admin</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            background-attachment: fixed;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        h1 {
+            color: #fff;
+            text-align: center;
+            margin: 20px 0 30px;
+            font-size: 2rem;
+        }
+        .nav {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+        .nav a {
+            padding: 12px 25px;
+            background: rgba(255,255,255,0.1);
+            color: #fff;
+            text-decoration: none;
+            border-radius: 50px;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        .nav a:hover, .nav a.active {
+            background: #00d9ff;
+            border-color: #00d9ff;
+        }
+        .card {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+        }
+        .card h2 {
+            color: #fff;
+            margin-bottom: 20px;
+            font-size: 1.3rem;
+        }
+        
+        .actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        .btn-export {
+            background: #00ff88;
+            color: #fff;
+        }
+        .btn-export:hover {
+            transform: translateY(-2px);
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            color: #fff;
+        }
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        th {
+            background: rgba(0,217,255,0.2);
+            color: #00d9ff;
+        }
+        tr:hover {
+            background: rgba(255,255,255,0.05);
+        }
+        .status-active {
+            color: #00ff88;
+        }
+        .status-inactive {
+            color: #ff6b6b;
+        }
+        
+        .action-btn {
+            padding: 6px 12px;
+            border-radius: 5px;
+            text-decoration: none;
+            font-size: 0.85rem;
+            margin-right: 5px;
+        }
+        .btn-delete {
+            background: rgba(255,107,107,0.2);
+            color: #ff6b6b;
+        }
+        .btn-reactivate {
+            background: rgba(0,255,136,0.2);
+            color: #00ff88;
+        }
+        
+        .back-link {
+            display: inline-block;
+            color: #00d9ff;
+            text-decoration: none;
+            margin-bottom: 20px;
+        }
+        .back-link:hover {
+            text-decoration: underline;
+        }
+        
+        @media (max-width: 768px) {
+            table {
+                font-size: 0.85rem;
+            }
+            th, td {
+                padding: 8px 4px;
+            }
+            .actions {
+                flex-direction: column;
+                align-items: stretch;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="/" class="back-link">← Back to Home</a>
+        <h1>👥 Manage Employees</h1>
+        
+        <div class="nav">
+            <a href="/admin">📊 Dashboard</a>
+            <a href="/admin/employees" class="active">👥 Employees</a>
+            <a href="/admin/logs">📋 Access Logs</a>
+            <a href="/admin/attendance">📅 Attendance</a>
+        </div>
+        
+        <div class="card">
+            <div class="actions">
+                <h2 style="color:#fff; margin:0;">All Employees ({{ employees|length }})</h2>
+                <a href="/admin/export/employees" class="btn btn-export">📥 Export CSV</a>
+                <a href="/admin/email/employees" class="btn btn-export" style="background:#ff6b6b;">📧 Email CSV</a>
+            </div>
+            
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                        <th>Department</th>
+                        <th>Registered</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for emp in employees %}
+                    <tr>
+                        <td>{{ emp[0] }}</td>
+                        <td>{{ emp[1] }}</td>
+                        <td>{{ emp[2] or '--' }}</td>
+                        <td>{{ emp[3] or '--' }}</td>
+                        <td>{{ emp[4] or '--' }}</td>
+                        <td>{{ emp[5] }}</td>
+                        <td>
+                            {% if emp[6] == 'active' %}
+                            <span class="status-active">● Active</span>
+                            {% else %}
+                            <span class="status-inactive">● Inactive</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if emp[6] == 'active' %}
+                            <a href="/admin/employee/delete/{{ emp[0] }}" class="action-btn btn-delete" onclick="return confirm('Are you sure?')">Delete</a>
+                            {% else %}
+                            <a href="/admin/employee/reactivate/{{ emp[0] }}" class="action-btn btn-reactivate">Reactivate</a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="8" style="text-align:center; color:rgba(255,255,255,0.5);">No employees found</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>
+</html>
+

@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analytics Dashboard - Admin</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            background-attachment: fixed;
+            padding: 20px;
+        }
+        .container { max-width: 1400px; margin: 0 auto; }
+        .back-link {
+            color: #00d9ff;
+            text-decoration: none;
+            margin-bottom: 20px;
+            display: inline-block;
+        }
+        h1 {
+            color: #fff;
+            text-align: center;
+            margin: 20px 0 30px;
+            font-size: 2rem;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        .stat-card {
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+        }
+        .stat-card h3 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            color: #00d9ff;
+        }
+        .stat-card p {
+            color: rgba(255,255,255,0.7);
+            font-size: 0.9rem;
+        }
+        .card {
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 20px;
+        }
+        .card h2 {
+            color: #00d9ff;
+            margin-bottom: 20px;
+            font-size: 1.3rem;
+        }
+        .chart-container {
+            position: relative;
+            height: 300px;
+            margin-bottom: 20px;
+        }
+        .data-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+        }
+        .data-item {
+            background: rgba(0,217,255,0.05);
+            border-left: 4px solid #00d9ff;
+            padding: 15px;
+            border-radius: 8px;
+        }
+        .data-label {
+            color: rgba(255,255,255,0.6);
+            font-size: 0.85rem;
+            text-transform: uppercase;
+        }
+        .data-value {
+            color: #00d9ff;
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin: 5px 0;
+        }
+        .data-percentage {
+            color: #00ff88;
+            font-size: 0.9rem;
+        }
+        .report-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+        .report-buttons a {
+            padding: 10px 20px;
+            background: #00d9ff;
+            color: #000;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        .report-buttons a:hover {
+            background: #00ffff;
+            transform: translateY(-2px);
+        }
+        .list-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            color: rgba(255,255,255,0.8);
+        }
+        .list-item:last-child {
+            border-bottom: none;
+        }
+        .badge {
+            display: inline-block;
+            padding: 3px 10px;
+            background: rgba(0,255,136,0.2);
+            color: #00ff88;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            border: 1px solid #00ff88;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="/admin" class="back-link">← Back to Dashboard</a>
+        <h1>📊 Analytics & Reports</h1>
+        
+        <!-- Key Statistics -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <h3>{{ total_students }}</h3>
+                <p>Total Students</p>
+            </div>
+            <div class="stat-card">
+                <h3>{{ total_attendance_records }}</h3>
+                <p>Attendance Records</p>
+            </div>
+            <div class="stat-card">
+                <h3>{{ total_homework }}</h3>
+                <p>Homework Assignments</p>
+            </div>
+            <div class="stat-card">
+                <h3>{{ hw_rate }}%</h3>
+                <p>Homework Completion</p>
+            </div>
+        </div>
+
+        <!-- Attendance Overview -->
+        <div class="card">
+            <h2>📋 Attendance Overview</h2>
+            <div class="data-grid">
+                <div class="data-item">
+                    <div class="data-label">Present</div>
+                    <div class="data-value">{{ attendance_stats.get('present', 0) }}</div>
+                </div>
+                <div class="data-item">
+                    <div class="data-label">Absent</div>
+                    <div class="data-value">{{ attendance_stats.get('absent', 0) }}</div>
+                </div>
+                <div class="data-item">
+                    <div class="data-label">Excused</div>
+                    <div class="data-value">{{ attendance_stats.get('excused', 0) }}</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Homework Overview -->
+        <div class="card">
+            <h2>📚 Homework Overview</h2>
+            <div class="data-grid">
+                <div class="data-item">
+                    <div class="data-label">Completed</div>
+                    <div class="data-value">{{ hw_completed }}</div>
+                    <div class="data-percentage">{{ hw_rate }}% completion rate</div>
+                </div>
+                <div class="data-item">
+                    <div class="data-label">Pending</div>
+                    <div class="data-value">{{ hw_total - hw_completed }}</div>
+                </div>
+                <div class="data-item">
+                    <div class="data-label">Total</div>
+                    <div class="data-value">{{ hw_total }}</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Grade Distribution -->
+        <div class="card">
+            <h2>🎓 Student Distribution by Grade</h2>
+            <div class="data-grid">
+                {% for grade, count in grade_dist.items() %}
+                <div class="data-item">
+                    <div class="data-label">{{ grade }}</div>
+                    <div class="data-value">{{ count }} students</div>
+                    <a href="/admin/reports/class/{{ grade }}" style="color: #00d9ff; font-size: 0.85rem;">View Report →</a>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Attendance by Grade -->
+        <div class="card">
+            <h2>📈 Attendance Rate by Grade</h2>
+            <div class="chart-container">
+                <canvas id="attendanceChart"></canvas>
+            </div>
+            <div class="data-grid">
+                {% for item in grade_attendance %}
+                <div class="data-item">
+                    <div class="data-label">{{ item.grade }}</div>
+                    <div class="data-value">{{ item.rate }}%</div>
+                    <div class="data-percentage">{{ item.present }}/{{ item.total }} present</div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Top Subjects -->
+        <div class="card">
+            <h2>⭐ Top Subjects by Attendance Records</h2>
+            <div style="max-width: 500px;">
+                {% for subject in top_subjects %}
+                <div class="list-item">
+                    <span>{{ subject.name }}</span>
+                    <span class="badge">{{ subject.count }} records</span>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Detailed Reports -->
+        <div class="card">
+            <h2>📑 Detailed Reports</h2>
+            <div class="report-buttons">
+                <a href="/admin/reports/attendance">📋 Attendance Report</a>
+                <a href="/admin/reports/homework">📚 Homework Report</a>
+                <a href="/admin/students">👥 View All Students</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Attendance by Grade Chart
+        const gradeLabels = [{{ grade_attendance|map(attribute='grade')|map('tojson')|join(',') }}];
+        const gradeRates = [{{ grade_attendance|map(attribute='rate')|join(',') }}];
+
+        const ctx = document.getElementById('attendanceChart');
+        if (ctx) {
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: gradeLabels,
+                    datasets: [{
+                        label: 'Attendance Rate (%)',
+                        data: gradeRates,
+                        backgroundColor: 'rgba(0, 217, 255, 0.3)',
+                        borderColor: '#00d9ff',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: { beginAtZero: true, max: 100, ticks: { color: 'rgba(255,255,255,0.7)' }, grid: { color: 'rgba(255,255,255,0.1)' } },
+                        x: { ticks: { color: 'rgba(255,255,255,0.7)' }, grid: { color: 'rgba(255,255,255,0.1)' } }
+                    },
+                    plugins: { legend: { labels: { color: 'rgba(255,255,255,0.7)' } } }
+                }
+            });
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CSV Import - Admin</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            background-attachment: fixed;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        .back-link {
+            color: #00d9ff;
+            text-decoration: none;
+            margin-bottom: 20px;
+            display: inline-block;
+        }
+        .back-link:hover {
+            text-decoration: underline;
+        }
+        h1 {
+            color: #fff;
+            text-align: center;
+            margin: 20px 0 30px;
+            font-size: 2rem;
+        }
+        .import-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .import-card {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 15px;
+            padding: 25px;
+            transition: all 0.3s ease;
+        }
+        .import-card:hover {
+            border-color: #00d9ff;
+            box-shadow: 0 0 20px rgba(0, 217, 255, 0.3);
+        }
+        .import-card h2 {
+            color: #00d9ff;
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+        }
+        .import-card p {
+            color: rgba(255,255,255,0.7);
+            margin-bottom: 15px;
+            font-size: 0.9rem;
+        }
+        .file-upload {
+            position: relative;
+            display: inline-block;
+            cursor: pointer;
+            width: 100%;
+        }
+        .file-upload input[type=file] {
+            position: absolute;
+            left: -9999px;
+        }
+        .file-upload-btn {
+            display: block;
+            padding: 10px 15px;
+            background: rgba(0, 217, 255, 0.2);
+            color: #00d9ff;
+            border: 2px solid #00d9ff;
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+        .file-upload-btn:hover {
+            background: rgba(0, 217, 255, 0.4);
+        }
+        .file-name {
+            color: rgba(255,255,255,0.7);
+            font-size: 0.85rem;
+            margin: 10px 0;
+            word-break: break-all;
+        }
+        button {
+            width: 100%;
+            padding: 12px;
+            background: #00d9ff;
+            color: #000;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        button:hover {
+            background: #00ffff;
+            transform: translateY(-2px);
+        }
+        button:disabled {
+            background: #666;
+            cursor: not-allowed;
+        }
+        .status {
+            margin-top: 15px;
+            padding: 10px;
+            border-radius: 8px;
+            color: #fff;
+            display: none;
+        }
+        .status.success {
+            display: block;
+            background: rgba(0, 255, 136, 0.2);
+            border-left: 4px solid #00ff88;
+            color: #00ff88;
+        }
+        .status.error {
+            display: block;
+            background: rgba(255, 107, 107, 0.2);
+            border-left: 4px solid #ff6b6b;
+            color: #ff6b6b;
+        }
+        .loading {
+            display: none;
+            text-align: center;
+        }
+        .spinner {
+            border: 3px solid rgba(0, 217, 255, 0.3);
+            border-top: 3px solid #00d9ff;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .info-box {
+            background: rgba(0, 217, 255, 0.1);
+            border-left: 4px solid #00d9ff;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            color: rgba(255,255,255,0.8);
+        }
+        .info-box h3 {
+            color: #00d9ff;
+            margin-bottom: 10px;
+        }
+        .info-box ul {
+            margin-left: 20px;
+            font-size: 0.9rem;
+        }
+        .info-box li {
+            margin: 5px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="/admin" class="back-link">← Back to Admin Dashboard</a>
+        <h1>📥 CSV Data Import</h1>
+        
+        <div class="info-box">
+            <h3>Instructions:</h3>
+            <ul>
+                <li>Upload CSV files to import student data into the system</li>
+                <li>Ensure CSV files have the correct columns (headers must match)</li>
+                <li>Select one file at a time and click Import</li>
+                <li>Duplicate entries will be skipped automatically</li>
+            </ul>
+        </div>
+        
+        <div class="import-container">
+            <!-- Students Import -->
+            <div class="import-card">
+                <h2>👥 Students</h2>
+                <p>Import student information (name, date of birth, grade level)</p>
+                <p style="font-size: 0.8rem; color: #ffa500;">Required columns: Student_ID, Full_Name, Date_of_Birth, Grade_Level, Emergency_Contact</p>
+                
+                <div class="file-upload">
+                    <input type="file" id="studentsFile" accept=".csv" class="students-file">
+                    <label class="file-upload-btn">📁 Select CSV File</label>
+                    <div class="file-name" id="studentsFileName">No file selected</div>
+                </div>
+                
+                <button onclick="importStudents()" id="studentsBtn">Import Students</button>
+                <div class="loading" id="studentsLoading">
+                    <div class="spinner"></div>
+                    <p>Importing...</p>
+                </div>
+                <div class="status" id="studentsStatus"></div>
+            </div>
+            
+            <!-- Attendance Import -->
+            <div class="import-card">
+                <h2>📋 Attendance</h2>
+                <p>Import student attendance records</p>
+                <p style="font-size: 0.8rem; color: #ffa500;">Required columns: Student_ID, Date, Subject, Attendance_Status</p>
+                
+                <div class="file-upload">
+                    <input type="file" id="attendanceFile" accept=".csv" class="attendance-file">
+                    <label class="file-upload-btn">📁 Select CSV File</label>
+                    <div class="file-name" id="attendanceFileName">No file selected</div>
+                </div>
+                
+                <button onclick="importAttendance()" id="attendanceBtn">Import Attendance</button>
+                <div class="loading" id="attendanceLoading">
+                    <div class="spinner"></div>
+                    <p>Importing...</p>
+                </div>
+                <div class="status" id="attendanceStatus"></div>
+            </div>
+            
+            <!-- Homework Import -->
+            <div class="import-card">
+                <h2>📚 Homework</h2>
+                <p>Import student homework assignments</p>
+                <p style="font-size: 0.8rem; color: #ffa500;">Required columns: Student_ID, Subject, Assignment_Name, Due_Date, Status, Grade_Feedback, Guardian_Signature</p>
+                
+                <div class="file-upload">
+                    <input type="file" id="homeworkFile" accept=".csv" class="homework-file">
+                    <label class="file-upload-btn">📁 Select CSV File</label>
+                    <div class="file-name" id="homeworkFileName">No file selected</div>
+                </div>
+                
+                <button onclick="importHomework()" id="homeworkBtn">Import Homework</button>
+                <div class="loading" id="homeworkLoading">
+                    <div class="spinner"></div>
+                    <p>Importing...</p>
+                </div>
+                <div class="status" id="homeworkStatus"></div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Handle file selection display
+        document.getElementById('studentsFile').addEventListener('change', function() {
+            document.getElementById('studentsFileName').textContent = 
+                this.files[0] ? this.files[0].name : 'No file selected';
+        });
+        document.getElementById('attendanceFile').addEventListener('change', function() {
+            document.getElementById('attendanceFileName').textContent = 
+                this.files[0] ? this.files[0].name : 'No file selected';
+        });
+        document.getElementById('homeworkFile').addEventListener('change', function() {
+            document.getElementById('homeworkFileName').textContent = 
+                this.files[0] ? this.files[0].name : 'No file selected';
+        });
+        
+        // Update labels on click
+        document.querySelectorAll('.file-upload-btn').forEach((label, index) => {
+            label.addEventListener('click', function(e) {
+                e.preventDefault();
+                this.previousElementSibling.click();
+            });
+        });
+        
+        function importStudents() {
+            const file = document.getElementById('studentsFile').files[0];
+            if (!file) {
+                alert('Please select a file');
+                return;
+            }
+            performImport(file, '/admin/import/students', 'students');
+        }
+        
+        function importAttendance() {
+            const file = document.getElementById('attendanceFile').files[0];
+            if (!file) {
+                alert('Please select a file');
+                return;
+            }
+            performImport(file, '/admin/import/attendance', 'attendance');
+        }
+        
+        function importHomework() {
+            const file = document.getElementById('homeworkFile').files[0];
+            if (!file) {
+                alert('Please select a file');
+                return;
+            }
+            performImport(file, '/admin/import/homework', 'homework');
+        }
+        
+        function performImport(file, url, type) {
+            const formData = new FormData();
+            formData.append('file', file);
+            
+            const loadingDiv = document.getElementById(type + 'Loading');
+            const statusDiv = document.getElementById(type + 'Status');
+            const btnElement = document.getElementById(type + 'Btn');
+            
+            btnElement.disabled = true;
+            loadingDiv.style.display = 'block';
+            statusDiv.style.display = 'none';
+            
+            fetch(url, {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                loadingDiv.style.display = 'none';
+                statusDiv.style.display = 'block';
+                
+                if (data.success) {
+                    statusDiv.classList.remove('error');
+                    statusDiv.classList.add('success');
+                    statusDiv.innerHTML = `<strong>✓ Success!</strong><br>${data.message}`;
+                    document.getElementById(type + 'File').value = '';
+                    document.getElementById(type + 'FileName').textContent = 'No file selected';
+                } else {
+                    statusDiv.classList.remove('success');
+                    statusDiv.classList.add('error');
+                    statusDiv.innerHTML = `<strong>✗ Error:</strong><br>${data.message}`;
+                }
+                btnElement.disabled = false;
+            })
+            .catch(error => {
+                loadingDiv.style.display = 'none';
+                statusDiv.style.display = 'block';
+                statusDiv.classList.remove('success');
+                statusDiv.classList.add('error');
+                statusDiv.innerHTML = `<strong>✗ Error:</strong><br>${error.message}`;
+                btnElement.disabled = false;
+            });
+        }
+    </script>
+</body>
+</html>

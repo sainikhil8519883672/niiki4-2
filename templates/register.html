@@ -1,146 +1,478 @@
-<!DOCTYPE html> 
-<html lang="en"> 
-<head> 
-    <meta charset="UTF-8"> 
-    <meta name="viewport" content="width=device-width, initial-scale=1.0"> 
-    <title>Register User</title> 
-    <style> 
-        body { 
-            font-family: Arial, sans-serif; 
-            text-align: center; 
-            background-image: url(static/css/bg.png); 
-            background-size: cover; 
-            background-repeat: no-repeat; 
-        } 
-        h1 { 
-            color: white; 
-        } 
-        #video { 
-            border: 2px solid #333; 
-            margin: 10px; 
-        } 
-        #canvas { 
-            display: none; 
-        } 
-        .form-group { 
-            margin: 20px; 
-        } 
-        input, button { 
-            padding: 10px; 
-            margin: 5px; 
-            font-size: 16px; 
-        } 
-        button { 
-            background-color: #28a745; 
-            color: white; 
-            border: none; 
-            border-radius: 5px; 
-            cursor: pointer; 
-        } 
-        button:hover { 
-            background-color: #218838; 
-        } 
-        #status { 
-            color: #c2ccd1; 
-            margin-top: 10px; 
-        } 
-    </style> 
-</head> 
-<body> 
-    <h1>Register New User</h1> 
-    <div class="form-group"> 
-        <input type="text" id="id" placeholder="Enter ID" required> 
-        <input type="text" id="name" placeholder="Enter Name" required> 
-    </div> 
-    <video id="video" width="640" height="480" autoplay></video> 
-    <canvas id="canvas"></canvas> 
-    <button onclick="startCapture()">Start Capture</button> 
-    <p id="status">Please enter ID and name, then start capturing face images.</p> 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register New User</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            background-attachment: fixed;
+            padding: 20px;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        h1 {
+            color: #fff;
+            text-align: center;
+            margin: 20px 0 30px;
+            font-size: 2rem;
+        }
+        .form-card {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 20px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-group label {
+            display: block;
+            color: #fff;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+        .form-group input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid rgba(255,255,255,0.2);
+            border-radius: 10px;
+            background: rgba(255,255,255,0.1);
+            color: #fff;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+        .form-group input:focus {
+            outline: none;
+            border-color: #00d9ff;
+            background: rgba(255,255,255,0.15);
+        }
+        .form-group input::placeholder {
+            color: rgba(255,255,255,0.5);
+        }
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        @media (max-width: 600px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+        .video-container {
+            position: relative;
+            display: flex;
+            justify-content: center;
+            margin: 20px 0;
+        }
+        #video {
+            border: 3px solid rgba(0,217,255,0.5);
+            border-radius: 15px;
+            max-width: 100%;
+        }
+        #overlay {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            border: 2px solid #00ff88;
+            border-radius: 50%;
+            pointer-events: none;
+            display: none;
+        }
+        #canvas {
+            display: none;
+        }
+        .buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+        button {
+            padding: 12px 30px;
+            font-size: 1rem;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+        .btn-start {
+            background: linear-gradient(135deg, #00d9ff 0%, #0099ff 100%);
+            color: #fff;
+            box-shadow: 0 4px 15px rgba(0,217,255,0.4);
+        }
+        .btn-stop {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a5a 100%);
+            color: #fff;
+            box-shadow: 0 4px 15px rgba(255,107,107,0.4);
+        }
+        .btn-reset {
+            background: linear-gradient(135deg, #ffa500 0%, #ff8c00 100%);
+            color: #fff;
+        }
+        button:hover {
+            transform: translateY(-2px);
+        }
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+        #status {
+            text-align: center;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+            font-weight: 500;
+        }
+        .status-info {
+            background: rgba(0,217,255,0.2);
+            border: 1px solid #00d9ff;
+            color: #00d9ff;
+        }
+        .status-success {
+            background: rgba(0,255,136,0.2);
+            border: 1px solid #00ff88;
+            color: #00ff88;
+        }
+        .status-error {
+            background: rgba(255,107,107,0.2);
+            border: 1px solid #ff6b6b;
+            color: #ff6b6b;
+        }
+        .progress-container {
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+            height: 30px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #00d9ff, #00ff88);
+            width: 0%;
+            transition: width 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+        .quality-feedback {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(0,0,0,0.7);
+            padding: 10px 15px;
+            border-radius: 8px;
+            color: #fff;
+            font-size: 0.85rem;
+            max-width: 200px;
+        }
+        .quality-good { color: #00ff88; }
+        .quality-bad { color: #ff6b6b; }
+        
+        .back-link {
+            display: inline-block;
+            color: #00d9ff;
+            text-decoration: none;
+            margin-bottom: 20px;
+            font-size: 0.9rem;
+        }
+        .back-link:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="/" class="back-link">← Back to Home</a>
+        <h1>📝 Register New User</h1>
+        
+        <div class="form-card">
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="id">Employee ID *</label>
+                    <input type="text" id="id" placeholder="Enter unique employee ID" required>
+                </div>
+                <div class="form-group">
+                    <label for="name">Full Name *</label>
+                    <input type="text" id="name" placeholder="Enter full name" required>
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <input type="email" id="email" placeholder="Enter email address">
+                </div>
+                <div class="form-group">
+                    <label for="phone">Phone Number</label>
+                    <input type="tel" id="phone" placeholder="Enter phone number">
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="department">Department</label>
+                <input type="text" id="department" placeholder="Enter department">
+            </div>
+        </div>
+        
+        <div class="form-card">
+            <div class="video-container">
+                <video id="video" width="640" height="480" autoplay playsinline></video>
+                <div class="quality-feedback" id="qualityFeedback" style="display:none;">
+                    <span id="qualityText">Checking...</span>
+                </div>
+            </div>
+            <canvas id="canvas"></canvas>
+            
+            <div class="progress-container">
+                <div class="progress-bar" id="progressBar">0 / 3</div>
+            </div>
+            
+            <div id="status" class="status-info">
+                Please enter your details and click "Start Capture"
+            </div>
+            
+            <div class="buttons">
+                <button class="btn-start" id="startBtn" onclick="startCapture()">📸 Start Capture</button>
+                <button class="btn-stop" id="stopBtn" onclick="stopCapture()" disabled>⏹ Stop</button>
+                <button class="btn-reset" onclick="resetForm()">🔄 Reset</button>
+            </div>
+        </div>
+        
+        <div class="form-card">
+            <h3 style="color:#fff; margin-bottom:15px;">📋 Instructions</h3>
+            <ul style="color:rgba(255,255,255,0.8); text-align:left; padding-left:20px; line-height:1.8;">
+                <li>Fill in all required fields (ID and Name)</li>
+                <li>Position your face 2-3 feet from the camera</li>
+                <li>Ensure good, even lighting (avoid shadows)</li>
+                <li>Remove glasses, hats, or accessories</li>
+                <li>Keep your face centered in the frame</li>
+                <li>Click "Start Capture" and wait for 3 samples</li>
+                <li>The system will automatically capture samples</li>
+            </ul>
+        </div>
+    </div>
   
-    <script> 
-        const video = document.getElementById('video'); 
-        const canvas = document.getElementById('canvas'); 
-        const context = canvas.getContext('2d'); 
-        const idInput = document.getElementById('id'); 
-        const nameInput = document.getElementById('name'); 
-        const status = document.getElementById('status'); 
-        let capturing = false; 
-        let batchNum = 0; 
-        let images = []; 
-     
-        navigator.mediaDevices.getUserMedia({ video: true }) 
-            .then(stream => { 
-                video.srcObject = stream; 
-                canvas.width = video.videoWidth; 
-                canvas.height = video.videoHeight; 
-            }) 
-            .catch(err => { 
-                status.textContent = 'Error accessing webcam: ' + err; 
-            }); 
-     
-        function startCapture() { 
-            if (!idInput.value || !nameInput.value) { 
-                status.textContent = 'Please enter both ID and name.'; 
-                return; 
-            } 
-            if (capturing) return; 
-            capturing = true; 
-            status.textContent = 'Capturing... Position your face centrally, 2-3 feet from the camera, with bright, even lighting.'; 
-            captureBatch(); 
-        } 
-     
-        function captureBatch() { 
-            if (!capturing) return; 
-            images = []; 
-            for (let i = 0; i < 10; i++) { 
-                setTimeout(() => { 
-                    canvas.width = video.videoWidth; 
-                    canvas.height = video.videoHeight; 
-                    context.drawImage(video, 0, 0, canvas.width, canvas.height); 
-                    images.push(canvas.toDataURL('image/jpeg', 0.7)); 
-                    if (i === 9) sendBatch(); 
-                }, i * 200); 
-            } 
-        } 
-     
-        function sendBatch() { 
-            if (!capturing) return; 
-            const formData = new FormData(); 
-            formData.append('id', idInput.value); 
-            formData.append('name', nameInput.value); 
-            formData.append('batch_num', batchNum); 
-            images.forEach((img, index) => { 
-                formData.append('images[]', img); 
-            }); 
-     
-            console.log('Batch image 0:', images[0].substring(0, 50)); // Log for debugging 
-     
-            fetch('/register_batch', { 
-                method: 'POST', 
-                body: formData 
-            }) 
-            .then(response => response.json()) 
-            .then(data => { 
-                if (data.error) { 
-                    status.textContent = `Error: ${data.error}`; 
-                    capturing = false; 
-                    return; 
-                } 
-                status.textContent = `Batch ${batchNum} processed. Total samples: ${data.total_samples || 0}`; 
-                if (data.complete) { 
-                    status.textContent = 'Registration complete!'; 
-                    capturing = false; 
-                    video.srcObject.getTracks().forEach(track => track.stop()); 
-                } else { 
-                    batchNum++; 
-                    setTimeout(captureBatch, 1000); 
-                } 
-            }) 
-            .catch(err => { 
-                status.textContent = `Network error: ${err}. Please try again.`; 
-                capturing = false; 
-            }); 
-        } 
-    </script> 
-</body> 
+    <script>
+        const video = document.getElementById('video');
+        const canvas = document.getElementById('canvas');
+        const context = canvas.getContext('2d');
+        const idInput = document.getElementById('id');
+        const nameInput = document.getElementById('name');
+        const emailInput = document.getElementById('email');
+        const phoneInput = document.getElementById('phone');
+        const deptInput = document.getElementById('department');
+        const status = document.getElementById('status');
+        const progressBar = document.getElementById('progressBar');
+        const startBtn = document.getElementById('startBtn');
+        const stopBtn = document.getElementById('stopBtn');
+        const qualityFeedback = document.getElementById('qualityFeedback');
+        const qualityText = document.getElementById('qualityText');
+        
+        let capturing = false;
+        let batchNum = 0;
+        let images = [];
+        let captureInterval = null;
+        let qualityCheckInterval = null;
+        let isSending = false;
+        
+        // Initialize camera
+        navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: 640, height: 480 } })
+            .then(stream => {
+                video.srcObject = stream;
+                canvas.width = video.videoWidth || 640;
+                canvas.height = video.videoHeight || 480;
+            })
+            .catch(err => {
+                showStatus('Error accessing webcam: ' + err, 'error');
+            });
+        
+        function showStatus(message, type) {
+            status.textContent = message;
+            status.className = 'status-' + type;
+        }
+        
+        function updateProgress(current, total) {
+            const percent = (current / total) * 100;
+            progressBar.style.width = percent + '%';
+            progressBar.textContent = current + ' / ' + total;
+        }
+        
+        function startCapture() {
+            if (!idInput.value || !nameInput.value) {
+                showStatus('Please enter both ID and Name', 'error');
+                return;
+            }
+            
+            if (capturing) return;
+            
+            capturing = true;
+            batchNum = 0;
+            images = [];
+            
+            startBtn.disabled = true;
+            stopBtn.disabled = false;
+            
+            showStatus('📸 Capturing... Position your face centrally with good lighting. Do not move abruptly.', 'info');
+            
+            // Start quality check
+            qualityCheckInterval = setInterval(checkQuality, 500);
+            
+            // Start capture (speed up capture interval for faster registration)
+            captureInterval = setInterval(captureFrame, 20);
+        }
+        
+        function captureFrame() {
+            if (!capturing) return;
+            
+            if (video.videoWidth === 0 || video.videoHeight === 0 || video.readyState !== 4) {
+                return; // Wait until camera is fully ready
+            }
+            
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            context.drawImage(video, 0, 0, canvas.width, canvas.height);
+            let frameData = canvas.toDataURL('image/jpeg', 0.8);
+            
+            if (frameData.length > 100) {
+                images.push(frameData);
+            }
+            
+            // Send batch every 3 images
+            if (images.length >= 3 && !isSending) {
+                sendBatch();
+            }
+        }
+        
+        function checkQuality() {
+            if (!capturing) return;
+            
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            context.drawImage(video, 0, 0, canvas.width, canvas.height);
+            
+            fetch('/check_face_quality', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: 'image=' + encodeURIComponent(canvas.toDataURL('image/jpeg', 0.7))
+            })
+            .then(res => res.json())
+            .then(data => {
+                qualityFeedback.style.display = 'block';
+                if (data.valid) {
+                    qualityText.innerHTML = '<span class="quality-good">✓ ' + data.message + '</span>';
+                } else {
+                    qualityText.innerHTML = '<span class="quality-bad">⚠ ' + data.message + '</span>';
+                }
+            })
+            .catch(() => {});
+        }
+        
+        function sendBatch() {
+            if (!capturing || isSending) return;
+            isSending = true;
+            
+            const batchImages = [...images];
+            images = [];
+            
+            const formData = new FormData();
+            formData.append('id', idInput.value);
+            formData.append('name', nameInput.value);
+            formData.append('email', emailInput.value);
+            formData.append('phone', phoneInput.value);
+            formData.append('department', deptInput.value);
+            formData.append('batch_num', batchNum);
+            batchImages.forEach((img, index) => {
+                formData.append('images[]', img);
+            });
+            
+            fetch('/register_batch', {
+                method: 'POST',
+                body: formData
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.error) {
+                    showStatus('Error: ' + data.error, 'error');
+                    stopCapture();
+                    return;
+                }
+                
+                const total = data.total_samples || 0;
+                updateProgress(total, 3);
+                
+                if (data.complete) {
+                    showStatus('✅ Registration complete! Welcome, ' + nameInput.value + '!', 'success');
+                    stopCapture();
+                    
+                    // Stop camera
+                    if (video.srcObject) {
+                        video.srcObject.getTracks().forEach(track => track.stop());
+                    }
+                } else {
+                    showStatus('Processed ' + total + ' samples. ' + (3 - total) + ' more needed...', 'info');
+                    batchNum++;
+                }
+            })
+            .catch(err => {
+                showStatus('Network error: ' + err, 'error');
+                stopCapture();
+            })
+            .finally(() => {
+                isSending = false;
+            });
+        }
+        
+        function stopCapture() {
+            capturing = false;
+            clearInterval(captureInterval);
+            clearInterval(qualityCheckInterval);
+            
+            startBtn.disabled = false;
+            stopBtn.disabled = true;
+            qualityFeedback.style.display = 'none';
+        }
+        
+        function resetForm() {
+            stopCapture();
+            
+            // Reset form
+            idInput.value = '';
+            nameInput.value = '';
+            emailInput.value = '';
+            phoneInput.value = '';
+            deptInput.value = '';
+            
+            // Reset progress
+            updateProgress(0, 3);
+            showStatus('Please enter your details and click "Start Capture"', 'info');
+            
+            // Restart camera
+            navigator.mediaDevices.getUserMedia({ video: true })
+                .then(stream => {
+                    video.srcObject = stream;
+                })
+                .catch(err => {});
+        }
+    </script>
+</body>
 </html>
+
